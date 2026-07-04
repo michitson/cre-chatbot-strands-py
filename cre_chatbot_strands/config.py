@@ -1,8 +1,12 @@
 """Environment configuration with working defaults.
 
 Every setting can be overridden via environment variables or a ``.env`` file
-(see ``.env.example``); the defaults point at a live development deployment in
-``us-west-2`` so a fresh checkout with AWS credentials runs immediately.
+(see ``.env.example``). The Gateway defaults point at the **author's** live
+development deployment in ``us-west-2`` — those Gateways use the ``AWS_IAM``
+authorizer, so they only answer callers from the same AWS account; anyone else
+gets a 403. To run this yourself: deploy your own two Gateways (any
+MCP-published tools whose schemas match the roles described in
+``system_prompt.md`` will do) and point these two URLs at them.
 
 - ``GATEWAY_CALC_URL`` / ``GATEWAY_DATA_URL`` — the MCP endpoints of the two
   Amazon Bedrock AgentCore Gateways this service consumes its tools from

@@ -50,9 +50,15 @@ The Strands machinery doing the work:
 ## Run it
 
 Prereqs: Python ≥3.11, [uv](https://docs.astral.sh/uv/), AWS credentials with
-`bedrock-agentcore:InvokeGateway` + Bedrock model access. Gateway endpoints
-default to a dev deployment (`config.py`); override in `.env` (see
-`.env.example`).
+`bedrock-agentcore:InvokeGateway` + Bedrock model access.
+
+**Bring your own Gateways.** The endpoint defaults in `config.py` point at the
+author's dev deployment, and their `AWS_IAM` authorizer only accepts callers
+from the same AWS account — from your account they'll return 403. Create two
+AgentCore Gateways exposing your calculation and market-data tools (Lambda
+targets with JSON tool schemas), then set `GATEWAY_CALC_URL` /
+`GATEWAY_DATA_URL` in `.env` (see `.env.example`). The agent adapts to
+whatever tool schemas your Gateways publish — that's the point of this repo.
 
 ```bash
 uv sync
