@@ -1,8 +1,17 @@
 """Environment configuration with working defaults.
 
-The defaults point at the dev Gateways deployed 2026-07-03 from
-``../agentcore-deal-analyst`` (account 571029153751, us-west-2). Override via env
-or ``.env`` (see ``.env.example``).
+Every setting can be overridden via environment variables or a ``.env`` file
+(see ``.env.example``); the defaults point at a live development deployment in
+``us-west-2`` so a fresh checkout with AWS credentials runs immediately.
+
+- ``GATEWAY_CALC_URL`` / ``GATEWAY_DATA_URL`` — the MCP endpoints of the two
+  Amazon Bedrock AgentCore Gateways this service consumes its tools from
+  (calculation tools and market-data tools respectively).
+- ``AWS_REGION`` — used both for SigV4-signing Gateway requests and for the
+  Bedrock model calls.
+- ``MODEL_ID`` — the Bedrock model the agent runs on.
+- ``SESSIONS_DIR`` — where conversation sessions persist (one subdirectory per
+  session id).
 """
 
 from __future__ import annotations

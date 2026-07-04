@@ -1,9 +1,11 @@
-"""Live integration test against the REAL AgentCore Gateway (env-gated).
+"""Live integration tests against the REAL AgentCore Gateway (env-gated).
 
-This repo carries no IRR math — the calculation lives behind the calc Gateway —
-so the golden-fixture check (``../cre-chatbot-amplify/irr_reference_values.json``,
-the reference values the original TS implementation is verified against)
-necessarily runs over the network here.
+This repo carries no IRR math — the calculation runs behind the calc Gateway —
+so correctness is verified over the network: each case in a golden fixture of
+IRR reference values (inputs plus expected outputs, precomputed to full float
+precision) is sent through the live ``calculate_irr`` tool and must match
+exactly. The fixture file lives in a sibling checkout (``FIXTURE_PATH`` below);
+when that directory is absent the tests skip rather than fail.
 
 Run with: ``RUN_LIVE=1 uv run pytest tests/test_gateway_live.py``
 Needs AWS credentials with ``bedrock-agentcore:InvokeGateway``. Skipped otherwise.
@@ -25,11 +27,11 @@ FIXTURE_PATH = (
 
 pytestmark = [
     pytest.mark.skipif(not RUN_LIVE, reason="live gateway test; set RUN_LIVE=1"),
-    pytest.mark.skipif(not FIXTURE_PATH.exists(), reason="sibling repo cre-chatbot-amplify absent"),
+    pytest.mark.skipif(not FIXTURE_PATH.exists(), reason="IRR reference fixture not present (see FIXTURE_PATH)"),
 ]
 
-# Fixture inputs are snake_case (the TS repo's internal vocabulary); the Gateway
-# tools speak the camelCase wire vocabulary.
+# The fixture file records inputs in snake_case; the Gateway tools' schemas
+# use camelCase argument names.
 _INPUT_KEY_CAMEL = {
     "purchase_price": "purchasePrice",
     "net_operating_income": "netOperatingIncome",

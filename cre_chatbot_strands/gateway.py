@@ -1,14 +1,28 @@
-"""MCP clients for the AgentCore Gateways (AWS_IAM inbound auth).
+"""MCP clients for the AgentCore Gateways this service gets its tools from.
 
-Each Gateway exposes an MCP streamable-HTTP endpoint whose requests must be
-SigV4-signed (service ``bedrock-agentcore``). ``mcp-proxy-for-aws`` provides the
-signed transport; Strands' ``MCPClient`` runs the MCP session on a background
-thread and is designed to stay open across many tool calls — so the server
-starts both clients once (FastAPI lifespan) and reuses them for every request.
+Background for newcomers: an **Amazon Bedrock AgentCore Gateway** is a managed
+MCP (Model Context Protocol) server — you register backends (here: Lambda
+functions) as *targets* with JSON tool schemas, and the Gateway publishes them
+as callable tools at an HTTPS ``/mcp`` endpoint. This service therefore
+contains no tool implementations at all: the agent discovers the tools, their
+schemas, and their descriptions from the Gateways at startup (MCP
+``list_tools``) and invokes them over the network.
 
-Caveat: a single MCP session is not documented as safe under concurrent
-in-flight tool calls. Fine for a local demo server; pool clients before putting
-this behind real traffic.
+Two Gateway specifics matter in this file:
+
+- **Auth**: the Gateways use the ``AWS_IAM`` inbound authorizer, so every HTTP
+  request must be SigV4-signed for service ``bedrock-agentcore``. The signed
+  transport comes from ``mcp-proxy-for-aws`` (an official AWS helper);
+  credentials resolve from the standard AWS chain (env, profile, role). The
+  caller needs the ``bedrock-agentcore:InvokeGateway`` IAM permission.
+- **Namespacing**: a Gateway prefixes each tool with its target name, e.g.
+  target ``calc`` exposes ``calc___calculate_irr``.
+
+Lifetime: Strands' ``MCPClient`` runs its MCP session on a background thread
+and is designed to stay open across many tool calls, so the server starts both
+clients once (FastAPI lifespan) and reuses them for every request. Caveat: a
+single MCP session is not documented as safe under concurrent in-flight tool
+calls — fine for a local demo server; pool clients before real traffic.
 """
 
 from __future__ import annotations
@@ -31,10 +45,11 @@ def make_gateway_client(endpoint: str, region: str | None = None) -> MCPClient:
 
 
 class GatewayToolbox:
-    """The two dev Gateways (calc + data) as one startable/stoppable tool source.
+    """Both Gateways (calculation + market data) as one startable tool source.
 
-    Gateway prefixes each tool with its target name: ``calc___calculate_irr``,
-    ``data___get_market_cap_rates``, etc.
+    ``start()`` opens both MCP sessions and fetches the combined tool list;
+    ``tools`` is what gets handed to every Agent. Tool names arrive
+    Gateway-prefixed (see module docstring).
     """
 
     def __init__(self, calc_url: str | None = None, data_url: str | None = None):

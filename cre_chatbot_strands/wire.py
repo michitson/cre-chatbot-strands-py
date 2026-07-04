@@ -1,21 +1,25 @@
-"""The HTTP wire contract — the ONE place that knows the UI's field names.
+"""The HTTP wire contract — the ONE place that knows the client's field names.
 
-The camelCase request/response shapes the Next.js UI speaks — defined by the
-original chat handler in ``cre-chatbot-amplify`` (``amplify/functions/
-chat-handler/handler.ts``) and consumed via the UI's ``NEXT_PUBLIC_CHAT_URL``
-seam. Everything upstream of this module is name-blind (see ``deal_state.py``):
+Chat clients POST ``{"message", "sessionId"?}`` and receive a camelCase JSON
+response: the assistant's markdown ``response``, the ``sessionId`` to send back
+for conversation continuity, and three structured slots a client UI (e.g. a
+deal side panel) can render without parsing prose: ``propertyType``,
+``collectedFields``, ``irrResult``.
+
+Everything upstream of this module is name-blind (see ``deal_state.py``):
 tools accumulate their arguments and payloads generically, and this adapter
-picks out what the UI contract asks for:
+picks out what the client contract asks for:
 
 - ``irrResult`` — the ``calculate_irr`` tool's payload, passed through whole.
-  The UI reads the four fields it knows; new calculator outputs flow to the
-  client with no change here.
+  Clients read the fields they know; new calculator outputs flow through with
+  no change here.
 - ``propertyType`` — surfaced if any tool argument was named ``propertyType``.
 - ``collectedFields`` — all accumulated tool arguments, keyed exactly as the
   tool schemas name them.
 
-``calculate_irr`` here is a *contract* fact (which tool's payload the UI's
-``irrResult`` slot means), not a schema restatement.
+``calculate_irr`` here is a *contract* fact (which tool's payload the
+``irrResult`` slot means), not a schema restatement — tool field names stay
+out of this codebase by design.
 """
 
 from __future__ import annotations

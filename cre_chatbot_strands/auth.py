@@ -1,12 +1,16 @@
 """Request authentication for the chat endpoints.
 
-The UI sends ``Authorization: Bearer <Cognito idToken>``. ``AUTH_MODE`` picks
-the policy:
+Clients may send ``Authorization: Bearer <JWT>``; whether it is required and
+verified is a deployment choice, selected with the ``AUTH_MODE`` env var:
 
-- ``bypass`` (default) — accept everything; local development.
-- ``cognito`` — verify the JWT against the pool's JWKS (signature, expiry,
-  audience, issuer). Needs the ``cognito`` extra (``python-jose``) and
-  ``COGNITO_REGION`` / ``COGNITO_USER_POOL_ID`` / ``COGNITO_USER_POOL_CLIENT_ID``.
+- ``bypass`` (default) — accept every request, header ignored. For local
+  development, where the chat client may still be sending a token out of
+  habit.
+- ``cognito`` — require a bearer token and verify it as an Amazon Cognito
+  user-pool JWT against the pool's published JWKS (signature, expiry,
+  audience, issuer). Needs the ``cognito`` extra (``python-jose``) and the
+  ``COGNITO_REGION`` / ``COGNITO_USER_POOL_ID`` / ``COGNITO_USER_POOL_CLIENT_ID``
+  env vars.
 
 ``authenticate`` returns ``None`` when the request may proceed, or an error
 string suitable for a 401 body.

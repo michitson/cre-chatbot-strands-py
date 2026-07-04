@@ -1,10 +1,17 @@
 """Agent factory.
 
-One Agent per request, one session per conversation: ``FileSessionManager``
-restores the conversation history and ``agent.state`` for the given session id
-and persists everything the turn produced — no server-side session code. The
-``DealStateTracker`` hook keeps the deal fields / IRR result mirrored into
-``agent.state`` as tools run.
+One Agent per request, one session per conversation. Constructing a fresh
+Agent per HTTP request keeps the server stateless and sidesteps Strands'
+one-invocation-per-Agent-instance concurrency rule; ``FileSessionManager``
+makes that cheap by rehydrating the conversation history and ``agent.state``
+for the given session id and persisting whatever the turn produced — no
+hand-written session code anywhere in this repo. The ``DealStateTracker`` hook
+mirrors tool traffic into ``agent.state`` as tools run (see ``deal_state.py``).
+
+The system prompt is loaded from ``system_prompt.md`` beside this file; it
+describes the analyst workflow and deliberately never lists tool fields — the
+tool schemas fetched from the Gateways are the single source of truth for
+those.
 """
 
 from __future__ import annotations
